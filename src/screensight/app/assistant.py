@@ -162,9 +162,11 @@ class Assistant:
         if exe is None:
             return (
                 False,
-                "Claude Code isn't installed. Install it with "
-                "`npm install -g @anthropic-ai/claude-code`, run `claude` once to sign in, "
-                "then reopen ScreenSight.",
+                (
+                    "Claude Code isn't installed. Install it with "
+                    "`npm install -g @anthropic-ai/claude-code`, run `claude` once to sign in, "
+                    "then reopen ScreenSight."
+                ),
             )
         return True, exe
 

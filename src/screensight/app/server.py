@@ -16,10 +16,10 @@ import io
 import json
 import secrets
 import threading
+from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib import resources
 from pathlib import Path
-from collections.abc import Callable
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
@@ -131,7 +131,7 @@ def make_handler(app: AppState) -> type[BaseHTTPRequestHandler]:
         protocol_version = "HTTP/1.0"  # one response per connection; streams end on close
         server_version = "ScreenSight"
 
-        def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+        def log_message(self, format: str, *args: Any) -> None:
             pass  # quiet: runs windowless
 
         # ── guards ─────────────────────────────────────────────────────
@@ -170,7 +170,7 @@ def make_handler(app: AppState) -> type[BaseHTTPRequestHandler]:
             return data if isinstance(data, dict) else {}
 
         # ── routes ─────────────────────────────────────────────────────
-        def do_GET(self) -> None:  # noqa: N802
+        def do_GET(self) -> None:
             parsed = urlparse(self.path)
             if not self._host_ok():
                 return self._send(403, b"forbidden", "text/plain")
@@ -214,7 +214,7 @@ def make_handler(app: AppState) -> type[BaseHTTPRequestHandler]:
                 return self._json({"models": models})
             return self._json({"error": "not found"}, 404)
 
-        def do_POST(self) -> None:  # noqa: N802
+        def do_POST(self) -> None:
             if not self._authorized():
                 return self._json({"error": "unauthorized"}, 401)
             path = urlparse(self.path).path

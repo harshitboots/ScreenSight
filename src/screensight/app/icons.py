@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+from itertools import pairwise
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw
@@ -22,7 +23,7 @@ def _gradient(s: int) -> Image.Image:
     for y in range(64):
         for x in range(64):
             t = (x + y) / 126
-            for (t0, c0), (t1, c1) in zip(stops, stops[1:]):
+            for (t0, c0), (t1, c1) in pairwise(stops):
                 if t <= t1:
                     f = (t - t0) / (t1 - t0)
                     px[x, y] = tuple(int(a + (b - a) * f) for a, b in zip(c0, c1))

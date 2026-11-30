@@ -55,7 +55,7 @@ def _geometry() -> tuple[int, int, int, int]:
     area = winutil.work_area()
     if area is None:
         return WIDTH, HEIGHT, 80, 60
-    left, top, right, bottom = area
+    _left, top, right, bottom = area
     height = min(HEIGHT, bottom - top - 24)
     return WIDTH, height, right - WIDTH - 12, top + 12
 

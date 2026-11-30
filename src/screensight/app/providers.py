@@ -587,7 +587,7 @@ def status(info: ProviderInfo, base_urls: dict[str, str] | None = None) -> dict[
 _SKIP_MODEL = re.compile(
     r"embed|tts|whisper|dall-e|moderation|transcribe|realtime|audio|search|davinci|babbage|"
     r"image-|imagen|aqa|veo",
-    re.I,
+    re.IGNORECASE,
 )
 
 

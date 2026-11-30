@@ -46,8 +46,10 @@ def test_user_message_inlines_image_and_text() -> None:
     ("line", "expected"),
     [
         (
-            '{"type":"stream_event","event":{"type":"content_block_delta",'
-            '"delta":{"type":"text_delta","text":"Hel"}}}',
+            (
+                '{"type":"stream_event","event":{"type":"content_block_delta",'
+                '"delta":{"type":"text_delta","text":"Hel"}}}'
+            ),
             {"type": "delta", "text": "Hel"},
         ),
         ('{"type":"result","is_error":false,"result":"x"}', {"type": "done"}),
@@ -242,7 +244,7 @@ def test_chat_with_screen_while_off_does_not_capture(running) -> None:
     server_mod.core.capture_once = lambda display=None: (
         called.append(1) or core.CaptureOutcome(ok=False, error="off")
     )
-    code, body = _call(srv, "/api/chat", {"text": "hi", "include_screen": True})
+    _code, body = _call(srv, "/api/chat", {"text": "hi", "include_screen": True})
     events = [json.loads(line) for line in body.splitlines()]
     assert any(e["type"] == "capture_error" and "off" in e["error"] for e in events)
     assert fake.calls == []  # nothing sent to Claude
