@@ -7,6 +7,11 @@ from pathlib import Path
 from ..config import WSL_PATH_CONVERT_TIMEOUT, WSL_TEMP_DIR_TIMEOUT
 from .base import CaptureBackend, CaptureResult
 
+# Stop powershell.exe from flashing a console window (and landing in the
+# screenshot) when ScreenSight runs from a windowless process such as the
+# desktop app under pythonw. 0 on non-Windows, where the flag doesn't exist.
+_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
 
 def is_wsl2() -> bool:
     """Detect if running inside WSL2 (vs WSL1 or native Linux).
@@ -90,7 +95,13 @@ def get_windows_temp_dir() -> str:
 _PS_SCRIPT = r"""
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
-$bounds = [System.Windows.Forms.SystemInformation]::VirtualScreen
+$displayIndex = {display_index}
+$screens = [System.Windows.Forms.Screen]::AllScreens
+if ($displayIndex -ge 0 -and $displayIndex -lt $screens.Count) {
+  $bounds = $screens[$displayIndex].Bounds
+} else {
+  $bounds = [System.Windows.Forms.SystemInformation]::VirtualScreen
+}
 $bmp = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
 $graphics = [System.Drawing.Graphics]::FromImage($bmp)
 $graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
@@ -131,7 +142,12 @@ Write-Output $sb.ToString()
 
 class WindowsCapture(CaptureBackend):
     def screenshot(self, out_path: str, display: int | None = None) -> CaptureResult:
-        script = _PS_SCRIPT.replace("{out_path}", out_path.replace("\\", "\\\\"))
+        # display=None (or out of range) keeps the old behaviour: the whole
+        # virtual screen. A valid index captures just that monitor, so text
+        # stays legible after downscaling on multi-monitor setups.
+        script = _PS_SCRIPT.replace("{out_path}", out_path.replace("\\", "\\\\")).replace(
+            "{display_index}", str(int(display)) if display is not None else "-1"
+        )
         try:
             proc = subprocess.run(
                 ["powershell.exe", "-NoProfile", "-Command", script],
@@ -139,6 +155,7 @@ class WindowsCapture(CaptureBackend):
                 text=True,
                 timeout=20,
                 check=False,
+                creationflags=_NO_WINDOW,
             )
             if proc.returncode != 0:
                 return CaptureResult(
@@ -164,6 +181,7 @@ class WindowsCapture(CaptureBackend):
                 text=True,
                 timeout=10,
                 check=False,
+                creationflags=_NO_WINDOW,
             )
             if proc.returncode == 0 and proc.stdout.strip():
                 return proc.stdout.strip()
@@ -188,6 +206,7 @@ class WindowsCapture(CaptureBackend):
                 text=True,
                 timeout=10,
                 check=False,
+                creationflags=_NO_WINDOW,
             )
             if proc.returncode == 0 and proc.stdout.strip():
                 displays = []

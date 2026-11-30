@@ -11,6 +11,7 @@ Usage:
     screensight watch-stop
     screensight watch-status
     screensight displays
+    screensight app [--install] [--login] [--background]
 """
 
 from __future__ import annotations
@@ -92,6 +93,17 @@ def cmd_displays(args: argparse.Namespace) -> None:
     print(json.dumps(displays))
 
 
+def cmd_app(args: argparse.Namespace) -> None:
+    from .app import main as app_main
+
+    flags = [
+        f"--{name}"
+        for name in ("background", "install", "login", "uninstall")
+        if getattr(args, name)
+    ]
+    sys.exit(app_main(flags))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog="screensight",
@@ -132,6 +144,12 @@ def main() -> None:
     sub.add_parser("watch-status", help="Check watch daemon status")
     sub.add_parser("displays", help="List available displays")
 
+    app = sub.add_parser("app", help="Open the desktop chat app (tray icon + chat window)")
+    app.add_argument("--background", action="store_true", help="Start in the tray only")
+    app.add_argument("--install", action="store_true", help="Create Desktop/Start shortcuts")
+    app.add_argument("--login", action="store_true", help="With --install: start at login")
+    app.add_argument("--uninstall", action="store_true", help="Remove the shortcuts")
+
     args = parser.parse_args()
 
     commands = {
@@ -144,6 +162,7 @@ def main() -> None:
         "watch-stop": cmd_watch_stop,
         "watch-status": cmd_watch_status,
         "displays": cmd_displays,
+        "app": cmd_app,
     }
     commands[args.command](args)
 

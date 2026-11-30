@@ -16,12 +16,33 @@ Inspired by [ScreenPipe](https://github.com/mediar-ai/screenpipe) — this is th
 
 📖 **Full documentation: [harshitboots.github.io/ScreenSight](https://harshitboots.github.io/ScreenSight/)**
 
+## ⬇️ Download for Windows
+
+### **[Download ScreenSight.exe](https://github.com/harshitboots/ScreenSight/releases/latest/download/ScreenSight.exe)**
+
+1. Download and double-click **ScreenSight.exe**. It installs itself (no admin, no Python
+   needed), adds a Desktop and Start-menu icon, and opens the chat window.
+2. Click ⚙ and pick your AI: Claude Code, Anthropic, OpenAI, Gemini, OpenRouter, Ollama, or any
+   OpenAI-compatible endpoint. Paste an API key if that provider needs one.
+3. Flip **Screen sharing** on, pick your monitor and ask *"what do I click next?"*.
+   Press **Ctrl+Alt+Space** anywhere to bring the window back.
+
+> **"Windows protected your PC"?** The app isn't code-signed yet. Click **More info → Run anyway**.
+> To update, download and run the new exe; to remove it, use **Settings → Apps → Installed apps → ScreenSight → Uninstall**.
+
+**Developers (Python 3.10+, any OS):**
+
+```bash
+pip install "screensight[app] @ https://github.com/harshitboots/ScreenSight/archive/refs/heads/main.zip"
+screensight app --install      # Desktop + Start-menu shortcuts (Windows)
+```
+
 ## Install
 
 ### From source (recommended)
 
 ```bash
-git clone <repo-url> screensight
+git clone https://github.com/harshitboots/ScreenSight.git screensight
 cd screensight
 
 # Linux / macOS
@@ -44,6 +65,33 @@ pipx install .
 ```
 
 Requires **Python 3.10+**.
+
+## Desktop app (chat window + tray icon)
+
+Prefer clicking to typing commands? ScreenSight ships a small desktop app: a chat window
+docked to the side of your screen, like Copilot, where you ask Claude about whatever you're
+looking at ("what do I click next?", "why did this fail?").
+
+```powershell
+pip install "screensight[app]"
+screensight app --install      # Desktop + Start-menu shortcuts (add --login to start with Windows)
+screensight app                # or double-click the ScreenSight icon
+```
+
+- **Share switch:** flip it on and pick a monitor; every message you send can include a
+  screenshot of that monitor (the window hides itself while capturing).
+- **Tray icon:** green = sharing on, grey = off. Right-click to toggle or quit
+  (quitting always turns sharing off).
+- **Ctrl+Alt+Space** opens the window from anywhere; the 🎤 button dictates your message.
+- **Pick your AI** (⚙ Settings): Claude Code (your subscription, no key), Anthropic API,
+  OpenAI, Google Gemini, OpenRouter, Ollama (local and free), any OpenAI-compatible endpoint
+  (LM Studio, Groq, …) or Codex CLI (beta). Choose any model per provider; **Load list**
+  fetches the provider's live model list. Use a model that accepts images for screen sharing.
+- **API keys** are encrypted with your Windows account (DPAPI) in `~/.screensight/keys.json`
+  and never shown again in full. `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`
+  and `OPENROUTER_API_KEY` are used if set.
+- **Private by design:** screenshots go only to the provider you pick, only with messages you
+  send. The conversation lives in memory; Claude Code runs with no tools and no transcript.
 
 ## MCP Configuration
 
