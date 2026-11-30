@@ -7,7 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-30
+
 ### Added
+
+- **Desktop app** (`screensight app` / `screensight-app`, optional extra `screensight[app]`):
+  a Copilot-style chat window docked to the right of the screen, plus a tray icon.
+  - Chat with Claude about what's on screen; each message can attach a screenshot of the
+    chosen monitor, taken through `core.capture_once()` (switch, blocklist and redaction apply).
+  - Uses the local Claude Code login (no API key). The assistant runs with no tools, no MCP
+    servers and `--no-session-persistence`, so screenshots are never written to disk.
+  - Tray icon shows sharing state (green on / grey off), toggles it, and Quit turns it off.
+  - Ctrl+Alt+Space opens the window from anywhere (Windows); voice input via the mic button.
+  - The chat window minimises itself while capturing so it isn't in its own screenshot.
+  - `screensight app --install [--login]` adds Desktop/Start-menu shortcuts (Windows).
+  - **Choose your AI and model:** Claude Code, Anthropic API, OpenAI, Google Gemini,
+    OpenRouter, Ollama, any OpenAI-compatible endpoint, or Codex CLI (beta), with a model per
+    provider and a live model list. API keys are DPAPI-encrypted on Windows and never sent
+    back to the UI. Only the latest screenshot is re-sent each turn to keep costs down.
+  - Dark neon theme.
+  - `install.ps1` now installs the app, connects Claude Code automatically and launches it
+    (`-NoApp` to skip).
+
+### Fixed
+
+- Windows: `--display N` was ignored and every capture stitched all monitors into one image,
+  which downscaling made unreadable on multi-monitor setups. A display index now captures
+  just that monitor; no index keeps the old whole-desktop behaviour.
+- Windows: capture no longer flashes a PowerShell console window when run from a
+  windowless process.
+
+### Added (audio)
 
 - **System-audio capture** ([#4](https://github.com/himanshu231204/ScreenSight/issues/4)) —
   record the system's audio output (loopback) as a WAV:

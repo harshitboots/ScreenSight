@@ -1,6 +1,6 @@
 [project]
 name = "screensight"
-version = "0.1.0"
+version = "0.2.0"
 description = "Universal 'let the agent see your screen' tool — works as an MCP server (Claude Code, Cursor, Windsurf, Cline, Codex CLI) or a plain CLI (Aider, shell scripts, anything)."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -16,6 +16,9 @@ audio = [
     "soundcard>=0.4.3",
     "numpy>=1.24",
 ]
+app = [
+    "pystray>=0.19",
+]
 dev = [
     "pytest>=8.0",
     "ruff>=0.16,<0.18",
@@ -26,6 +29,9 @@ dev = [
 [project.scripts]
 screensight = "screensight.__main__:main"
 screensight-mcp = "screensight.mcp_server:run"
+
+[project.gui-scripts]
+screensight-app = "screensight.app:main"
 
 [build-system]
 requires = ["hatchling"]

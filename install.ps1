@@ -4,8 +4,10 @@
 # Usage:
 #   .\install.ps1                    # install only
 #   .\install.ps1 -WithClaudeSkill   # also copy legacy Claude Code skill
+#   .\install.ps1 -NoApp             # CLI/MCP only: no desktop app or shortcuts
 param(
     [switch]$WithClaudeSkill,
+    [switch]$NoApp,
     [switch]$Help
 )
 
@@ -17,6 +19,7 @@ if ($Help) {
     Write-Host "Options:"
     Write-Host "  -WithClaudeSkill   Also copy the legacy Claude Code skill"
     Write-Host "                     into ~/.claude/skills/"
+    Write-Host "  -NoApp             Skip the desktop app (tray icon, chat window, shortcuts)"
     exit 0
 }
 
@@ -27,11 +30,12 @@ Write-Host ""
 
 # ── 1. Install the package ────────────────────────────────────────────
 
+$Target = if ($NoApp) { $ScriptDir } else { "$ScriptDir[app]" }
 Write-Host "[1/3] Installing screensight..."
 if (Get-Command pipx -ErrorAction SilentlyContinue) {
-    pipx install $ScriptDir
+    pipx install $Target
 } elseif (Get-Command pip -ErrorAction SilentlyContinue) {
-    pip install $ScriptDir
+    pip install $Target
 } else {
     Write-Host "ERROR: Neither pipx nor pip found. Install Python first." -ForegroundColor Red
     exit 1
@@ -90,5 +94,31 @@ if ($WithClaudeSkill) {
 }
 Write-Host ""
 
+# ── 4. Connect Claude Code automatically ─────────────────────────────
+
+$McpExe = (Get-Command screensight-mcp -ErrorAction SilentlyContinue).Source
+if ((Get-Command claude -ErrorAction SilentlyContinue) -and $McpExe) {
+    $existing = claude mcp list 2>$null | Select-String -Pattern "^screensight:"
+    if ($existing) {
+        Write-Host "Claude Code: already connected."
+    } else {
+        claude mcp add --scope user screensight -- "$McpExe" | Out-Null
+        Write-Host "Claude Code: connected ScreenSight for all projects."
+    }
+} else {
+    Write-Host "Claude Code not found: skipped auto-connect (see snippets above)."
+}
+Write-Host ""
+
+# ── 5. Desktop app: shortcuts + first launch ─────────────────────────
+
+if (-not $NoApp) {
+    screensight app --install
+    Write-Host "Launching ScreenSight..."
+    Start-Process screensight-app
+    Write-Host "Tip: press Ctrl+Alt+Space anywhere to open the chat window."
+    Write-Host ""
+}
+
 Write-Host "=== Installation complete ==="
-Write-Host "Run 'screensight --help' to get started."
+Write-Host "Open 'ScreenSight' from the Desktop or Start menu, or run 'screensight --help'."
